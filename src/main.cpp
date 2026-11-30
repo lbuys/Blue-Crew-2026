@@ -2,7 +2,6 @@
 #include "config.h"
 #include "auto.h"
 #include "lemlib/api.hpp"
-#include "reset.h"
 #include "lift_PID.h"
 
 
@@ -112,6 +111,7 @@ void autonomous() {
     else if (SelectedAlliance == RED){
         controller.print(0, 0,  "RED");
     }
+    pros::delay(100); // Wait for a second to display the alliance color
     get_selected_auton();
 }
 
@@ -150,7 +150,7 @@ void opcontrol() {
           //  scoring_mech.move(0);
         //}
 
-       if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
             lift_11W.move_velocity(127);
             lift_half.move_velocity(127);
         }

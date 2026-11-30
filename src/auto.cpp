@@ -21,8 +21,15 @@ lv_obj_t * btnLeft;
 lv_obj_t * btnRight;
 lv_obj_t * btnSkills;
 lv_obj_t * list_group_t;
+lv_obj_t * selectorScreen = nullptr;   // same as the 2025 code
 // lv_obj_t* img = lv_img_create(lv_scr_act());  // Creates image object
 lv_obj_t* img = nullptr;
+
+// Logo images live in Unity_Logo.c / Red_Unity_Logo.c (C files), so declare them with C linkage.
+extern "C" {
+    LV_IMAGE_DECLARE(Unity_Logo);
+    LV_IMAGE_DECLARE(Red_Unity_Logo);
+}
 Alliance SelectedAlliance = BLUE;
 
 void list_btn_event_c(lv_event_t *e) {
@@ -40,6 +47,12 @@ void list_btn_event_c(lv_event_t *e) {
 
     // Check only the clicked button
     lv_obj_add_state(clicked_btn, LV_STATE_CHECKED);
+
+    // Same as 2025: tapping the tuner button opens the PID tuner menu right away
+    const char* selected = static_cast<const char*>(lv_obj_get_user_data(clicked_btn));
+    if (selected != nullptr && std::strcmp(selected, "pid_tuner") == 0) {
+        pid_tuner_show_menu();
+    }
 }
 
 
@@ -95,14 +108,14 @@ static void UCLogoEventCb(lv_event_t * e) { //UC logo click back event
           lv_obj_set_style_bg_color(btnLeft, lv_color_hex(0xee2a36), LV_PART_MAIN); //Red
           lv_obj_set_style_bg_color(btnRight, lv_color_hex(0xee2a36), LV_PART_MAIN);
           lv_obj_set_style_bg_color(btnSkills, lv_color_hex(0xee2a36), LV_PART_MAIN);
-          if (img != nullptr) lv_label_set_text((lv_obj_t*)img, "RED UNITY CREW");
+          if (img != nullptr) lv_image_set_src(img, &Red_Unity_Logo);
         }
         else if (SelectedAlliance == RED){
           SelectedAlliance = BLUE;
           lv_obj_set_style_bg_color(btnLeft, lv_color_hex(0x003263), LV_PART_MAIN); //Blue
           lv_obj_set_style_bg_color(btnRight, lv_color_hex(0x003263), LV_PART_MAIN);
           lv_obj_set_style_bg_color(btnSkills, lv_color_hex(0x003263), LV_PART_MAIN);
-          if (img != nullptr) lv_label_set_text((lv_obj_t*)img, "BLUE UNITY CREW");
+          if (img != nullptr) lv_image_set_src(img, &Unity_Logo);
         }
     }
 }
@@ -110,17 +123,20 @@ static void UCLogoEventCb(lv_event_t * e) { //UC logo click back event
 
 void lvgl_initialize() {
     // Creates Main Screen
+    // NOTE: no lv_init() here (the 2025 code had one). PROS already starts LVGL,
+    // and calling lv_init() again in LVGL 9 can kill the screen and touch input.
     lv_obj_t * main_screen = lv_obj_create(NULL);
+    selectorScreen = main_screen;
     lv_screen_load(main_screen);
 
 
     // LV_IMG_DECLARE(uc);    //              at the top
     // lv_obj_t* img = lv_img_create(lv_scr_act());  // Creates image object            moved to top
-    img = lv_label_create(main_screen);
-    lv_label_set_text(img, "BLUE UNITY CREW");
+    // Logo image button: tap it to switch between BLUE and RED alliance
+    img = lv_image_create(main_screen);
+    lv_image_set_src(img, &Unity_Logo);
     lv_obj_add_flag(img, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_align(img, LV_ALIGN_TOP_RIGHT, 22, 0);
-    lv_obj_set_style_transform_scale(img, 200, 0);
+    lv_obj_align(img, LV_ALIGN_TOP_RIGHT, -10, 10);
 
     lv_obj_add_event_cb(img, UCLogoEventCb, LV_EVENT_CLICKED, NULL);
 
@@ -212,6 +228,9 @@ void lvgl_initialize() {
     create_btn(skillslist, "pid_tuner");
     // create_btn(rightlist, "wp");
 
+    // Pre-select the first Left auton so something runs even if nobody taps the screen
+    lv_obj_add_state(lv_obj_get_child(leftlist, 0), LV_STATE_CHECKED);
+
     //-----------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -243,15 +262,18 @@ const char* find_selected() {
 }
 
 void show_auton_selector_screen() {
-    if (leftlist == nullptr) lvgl_initialize();
-    // The selector screen is the screen created by lvgl_initialize().
-    lv_screen_load(lv_obj_get_screen(leftlist));
+    if (selectorScreen == nullptr) lvgl_initialize();
+    lv_screen_load(selectorScreen);
 }
 
 void get_selected_auton() {
     const char* selected = find_selected();
     if (std::strcmp(selected, "toggle") == 0) {
         toggle();
+    } else if (std::strcmp(selected, "low_middle") == 0) {
+        controller.print(0,0,"auton unavailable");
+    } else if (std::strcmp(selected, "high_middle") == 0) {
+        controller.print(0,0,"auton unavailable");
     } else if (std::strcmp(selected, "skills") == 0){
         skills();
     } else if (std::strcmp(selected, "pid_tuner") == 0) {
