@@ -25,12 +25,15 @@ bool liftSensorReady = false;
 bool liftFeedbackFault = false;
 int manualLiftVelocity = 0;
 pros::Mutex liftStateMutex;
-
+void lift_feedback_fault() {
+    liftFeedbackFault = true;
+}
 void display_lift_stage() {
 controller.print(1, 0, "C%.0f T%.0f E%.0f",
-                 current_height,
-                 target_height,
-                 target_height - current_height);
+                liftFeedbackFault ? "F" : "",
+                current_height,
+                target_height,
+                target_height - current_height);
 }
 }
 

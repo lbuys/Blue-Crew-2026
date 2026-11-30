@@ -40,9 +40,9 @@ void initialize() {
     lift_controller_initialize();
     //get_starting_position(); // set starting position based on distance sensors
     //static pros::Task intakeTask([] { intake_task(); });
-    //static pros::Task liftControlTask([] {
-      //  lift_control_task();
-    //}, "Lift Control Task");
+    static pros::Task liftControlTask([] {
+        lift_control_task();
+    }, "Lift Control Task");
     //static pros::Task scorerRollerTask([] { scorer_roller_task(); });
 
 
@@ -150,30 +150,30 @@ void opcontrol() {
           //  scoring_mech.move(0);
         //}
 
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
-            lift_11W.move_velocity(127);
-            lift_half.move_velocity(127);
-        }
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {//up
-            lift_11W.move_velocity(-127);
-            lift_half.move_velocity(-127);
-        }
-        else{
-            lift_11W.brake();
-            lift_half.brake();
-        }
+       // if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
+         //   lift_11W.move_velocity(127);
+           // lift_half.move_velocity(127);
+        //}
+        //else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {//up
+          //  lift_11W.move_velocity(-127);
+           // lift_half.move_velocity(-127);
+        //}
+        //else{
+          //  lift_11W.brake();
+            //lift_half.brake();
+        //}
 
         
 
         // R1/R2 select PID stages; hold L2 with either button for manual backup.
-        //const bool manualMode = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
-        //const bool liftUp = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
-        //const bool liftDown = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2);
-        //const int manualLiftVelocity = liftUp == liftDown ? 0 : (liftUp ? 100 : -100);
-        //lift_set_manual_velocity(manualLiftVelocity);
+        const bool manualMode = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
+        const bool liftUp = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
+        const bool liftDown = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2);
+        const int manualLiftVelocity = liftUp == liftDown ? 0 : (liftUp ? 100 : -100);
+        lift_set_manual_velocity(manualLiftVelocity);
         // Keep preset selection in the driver loop; the lift task only runs PID.
-        //lift_movement_up();
-        //lift_movement_down();
+        lift_movement_up();
+        lift_movement_down();
 
        pros::delay(10);
 
@@ -197,4 +197,10 @@ else {
     scoring_mech.move_velocity(0);
 }
 
-pros::delay(20);}
+pros::delay(20);
+
+
+if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)){
+    lift_feedback_fault();
+}
+}

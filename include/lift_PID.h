@@ -1,3 +1,4 @@
+void lift_feedback_fault();
 void lift_PID();
 void lift_controller_initialize();
 void lift_control_task();
