@@ -16,8 +16,8 @@ extern pros::MotorGroup rightMotors;
 extern pros::Motor lift_11W;
 extern pros::Motor lift_half;
 extern pros::Motor claw;
-extern pros::Motor MatchLoad;
-extern pros::adi::DigitalOut scorepiston;
+extern pros::Motor flipper;
+extern pros::adi::DigitalOut piston;
 extern pros::Rotation liftenc;
 
 extern pros::Imu imu;

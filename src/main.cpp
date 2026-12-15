@@ -3,6 +3,7 @@
 #include "auto.h"
 #include "lemlib/api.hpp"
 #include "lift_PID.h"
+#include "toggle.h"
 
 
 /**
@@ -35,12 +36,7 @@ void claw_task(){
         pros::delay(20);
     }
 }
-void toggle_task() {
-    while (true) {
-        
-        pros::delay(20);
-    }
-}
+
 void initialize() {
     // Load and refresh the selector immediately so it is visible during
     // pre-autonomous sensor calibration.
@@ -58,9 +54,7 @@ void initialize() {
     
     lift_init(); // Initialize the lift PID controller
 
-    static pros::Task toggleTask([] { 
-        toggle_task();
-    }, "Toggle Task");
+    toggle_task_init(); // Initialize the toggle task
 }
 
 void disabled() {
@@ -121,7 +115,7 @@ void opcontrol() {
         const bool bPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_B);
         if (bPressed && !lastB) {
             pistonExtended = !pistonExtended;
-            scorepiston.set_value(pistonExtended);
+            piston.set_value(pistonExtended);
         }
         lastB = bPressed;
 //lift control
@@ -138,21 +132,21 @@ void opcontrol() {
             lift_half.brake();
         }
 //Posistion tracking telemetry
-      //  pros::lcd::initialize(); // initialize brain screen
-    //chassis.setPose(lemlib::Pose(0, 0, 0)); // set initial position to (0, 0, 0)
-            //while (true) {
+    //*    pros::lcd::initialize(); // initialize brain screen
+   // chassis.setPose(lemlib::Pose(0, 0, 0)); // set initial position to (0, 0, 0)
+        //    while (true) {
               //print robot location to the brain screen
-            //pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-            //pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-            //pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-             // log position telemetry
-          //   lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
+           //     pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
+           //     pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
+           //     pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+            //  log position telemetry
+         //       lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
         //     // delay to save resources
-        //     pros::delay(50);
-      //   }
-    // };
+       //         pros::delay(50);
+   //     }
+   //  };
 
-       pros::delay(10);
+     //  pros::delay(10);
 //claw control
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
     claw.move_velocity(600);

@@ -38,30 +38,39 @@ extern void skills(){
 extern void alliance_stack(){
     controller.print(0,0,"Alliance Stack    ");
     chassis.setPose(0,0,0);
-    chassis.moveToPose(-8.4, -15.9, 52, 3000,{
+    chassis.moveToPose(9.12, -12.3, -65, 3000,{
         .forwards = false,
     });
-    chassis.moveToPoint(-3.1,-12.0,2000);
-    chassis.turnToHeading(17.2, 1000);
+    chassis.moveToPoint(4.85,-10.3,2000);
+    chassis.swingToPoint(-3.12, -6.23,DriveSide::RIGHT, 1000,{
+     });
     //run 
-    chassis.moveToPose(-12.12, -35.24, 22.42, 3000,{
+    chassis.moveToPoint(-3.12, -6.23,  3000,{
         .forwards = false,
     });
-    chassis.turnToHeading(148, 1000);
-    chassis.moveToPoint(-14, -26, 2000,{
+    //grab
+    chassis.moveToPoint(-5.3, -9.75,  3000,{
         .forwards = false,
     });
-    chassis.moveToPoint(-11.68, -31.46, 2000);
-    chassis.turnToHeading(104.37, 1000);
-    chassis.moveToPose(-36.4, -23.8, 109,2000,{
+    chassis.turnToPoint(8.55,-12.7, 1000);
+    chassis.moveToPoint(8.55, -12.7, 2000,{
         .forwards = false,
     });
-    chassis.turnToHeading(255.4, 1000);
-    chassis.moveToPoint(-24.6, -19.6, 2000,{
+    chassis.moveToPoint(2.61, -12.18, 2000);
+    chassis.turnToHeading(-34, 1000);
+    chassis.moveToPoint(9.21, -23.69, 2000,{
         .forwards = false,
     });
-    chassis.moveToPoint(-44.5, -23.4, 2000);
-    chassis.moveToPose(3.5, -9.7, 270,5000,{
+    chassis.moveToPoint(13.11, -30.12, 2000,{
         .forwards = false,
     });
-};
+    chassis.turnToHeading(-168.1, 1000);
+    chassis.moveToPoint(13.54, -17.6, 2000,{
+        .forwards = false,
+    });
+    chassis.moveToPose(41.55, 10.2,0, 2000);
+    chassis.moveToPoint(41.55, 12, 2000,{
+        .forwards = false,
+    });
+    chassis.moveToPoint(41.55, 10.2, 2000);
+    };

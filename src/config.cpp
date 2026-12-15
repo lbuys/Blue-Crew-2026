@@ -13,8 +13,8 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 pros::Motor lift_11W(-13, pros::MotorGearset::green, pros::MotorUnits::degrees);
 pros::Motor lift_half(-11, pros::MotorGearset::green, pros::MotorUnits::degrees);
 pros::Motor claw(1, pros::MotorGearset::green, pros::MotorUnits::degrees);
-//pros::Motor MatchLoad(4, pros::MotorGearset::blue, pros::MotorUnits::degrees);
-pros::adi::DigitalOut scorepiston('A');
+pros::Motor flipper(4, pros::MotorGearset::blue, pros::MotorUnits::degrees);
+pros::adi::DigitalOut piston('A');
 
 
 
