@@ -11,7 +11,7 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // Motors and Pistons
 pros::Motor lift_11W(-13, pros::MotorGearset::green, pros::MotorUnits::degrees);
 pros::Motor lift_half(-11, pros::MotorGearset::green, pros::MotorUnits::degrees);
-//pros::Motor scoring_mech(1, pros::MotorGearset::green, pros::MotorUnits::degrees);
+pros::Motor claw(1, pros::MotorGearset::green, pros::MotorUnits::degrees);
 //pros::Motor MatchLoad(4, pros::MotorGearset::blue, pros::MotorUnits::degrees);
 pros::adi::DigitalOut scorepiston('A');
 

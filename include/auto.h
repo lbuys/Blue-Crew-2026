@@ -24,7 +24,7 @@ enum Alliance {
 extern Alliance SelectedAlliance;
 void lvgl_initialize();
 //void intake(const std::string& direction);
-void loader();
+void alliance_stack();
 void loader_right();
 void low_middle();
 void high_middle();

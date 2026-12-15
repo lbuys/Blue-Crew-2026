@@ -18,8 +18,20 @@ void lvgl_task() {
         pros::delay(5); // Small delay to prevent CPU hogging
     }
 }
-void intake_task(){
+std::string claw_direction = "Stop"; // Initialize claw direction to "Stop"
+
+void claw_task(){
+    
     while (true) {
+        if (claw_direction == "Open") {
+            claw.move_velocity(600);
+        }
+        else if (claw_direction == "Close") {
+            claw.move_velocity(-600);
+        }
+        else {
+            claw.brake();
+        }
         pros::delay(20);
     }
 }
@@ -37,36 +49,25 @@ void initialize() {
         lvgl_task(); 
     }, "LVGL Task");
     chassis.calibrate(); // calibrate sensors after the selector is already running
-    lift_controller_initialize();
+   // lift_controller_initialize();
     //get_starting_position(); // set starting position based on distance sensors
-    //static pros::Task intakeTask([] { intake_task(); });
-    static pros::Task liftControlTask([] {
-        lift_control_task();
-    }, "Lift Control Task");
+    static pros::Task clawTask([] { 
+        claw_task(); 
+    }, "Claw Task");
+    //static pros::Task liftControlTask([] {
+      //  lift_control_task();
+    //}, "Lift Control Task");
     //static pros::Task scorerRollerTask([] { scorer_roller_task(); });
 
 
      //thread to for brain screen and position logging
-    //pros::lcd::initialize(); // initialize brain screen
-      //   pros::Task screenTask([&]() {
-        // while (true) {
-              //print robot location to the brain screen
-          //pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
-            //pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
-            //pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
-             // log position telemetry
-             //lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
-        //     // delay to save resources
-             //pros::delay(50);
-        // }
-     //});
-}
+
+
 
 // get a path used for pure pursuit
 // this needs to be put outside a function
 //ASSET(path_txt); // '.' replaced with "_" to make c++ happy
-
-
+}
 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
@@ -74,7 +75,7 @@ void initialize() {
  * the robot is enabled, this task will exit.
  */
 void disabled() {
-    lift_set_manual_velocity(0);
+    //lift_set_manual_velocity(0);
 }
 
 /**
@@ -103,7 +104,7 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-    lift_set_manual_velocity(0);
+    //lift_set_manual_velocity(0);
 
     if (SelectedAlliance == BLUE) {
         controller.print(0,0,  "BLUE");
@@ -116,7 +117,7 @@ void autonomous() {
 }
 
 void opcontrol() {
-    lift_set_manual_velocity(0);
+    //lift_set_manual_velocity(0);
     bool lastA = false;
     bool lastB = false;
     bool pistonExtended = false;
@@ -150,57 +151,57 @@ void opcontrol() {
           //  scoring_mech.move(0);
         //}
 
-       // if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
-         //   lift_11W.move_velocity(127);
-           // lift_half.move_velocity(127);
-        //}
-        //else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {//up
-          //  lift_11W.move_velocity(-127);
-           // lift_half.move_velocity(-127);
-        //}
-        //else{
-          //  lift_11W.brake();
-            //lift_half.brake();
-        //}
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
+            lift_11W.move_velocity(127);
+            lift_half.move_velocity(127);
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {//up
+            lift_11W.move_velocity(-127);
+            lift_half.move_velocity(-127);
+        }
+        else{
+            lift_11W.brake();
+            lift_half.brake();
+        }
 
-        
+      //  pros::lcd::initialize(); // initialize brain screen
+    //chassis.setPose(lemlib::Pose(0, 0, 0)); // set initial position to (0, 0, 0)
+            //while (true) {
+              //print robot location to the brain screen
+            //pros::lcd::print(0, "X: %f", chassis.getPose().x); // x
+            //pros::lcd::print(1, "Y: %f", chassis.getPose().y); // y
+            //pros::lcd::print(2, "Theta: %f", chassis.getPose().theta); // heading
+             // log position telemetry
+          //   lemlib::telemetrySink()->info("Chassis pose: {}", chassis.getPose());
+        //     // delay to save resources
+        //     pros::delay(50);
+      //   }
+    // };
 
         // R1/R2 select PID stages; hold L2 with either button for manual backup.
-        const bool manualMode = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
-        const bool liftUp = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
-        const bool liftDown = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2);
-        const int manualLiftVelocity = liftUp == liftDown ? 0 : (liftUp ? 100 : -100);
-        lift_set_manual_velocity(manualLiftVelocity);
+       // const bool manualMode = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
+        //const bool liftUp = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
+        //const bool liftDown = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2);
+        //const int manualLiftVelocity = liftUp == liftDown ? 0 : (liftUp ? 100 : -100);
+        //lift_set_manual_velocity(manualLiftVelocity);
         // Keep preset selection in the driver loop; the lift task only runs PID.
-        lift_movement_up();
-        lift_movement_down();
+        //lift_movement_up();
+        //lift_movement_down();
 
        pros::delay(10);
 
         const bool yPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y);
-
-    }
-    //if (liftStage == 0){
-      //  scorepiston.set_value(false);
-    //}
-    //else {scorepiston.set_value(true);
-   // }
-
-
-if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
-    scoring_mech.move_velocity(600);
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
+    claw.move_velocity(600);
 }
-else if (!score) {
-    scoring_mech.move_velocity(-600);
+    else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)){
+    claw.move_velocity(-600);
 }
-else {
-    scoring_mech.move_velocity(0);
+    else {
+    claw.brake();    
 }
+    
+    };
 
-pros::delay(20);
 
-
-if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)){
-    lift_feedback_fault();
-}
 }
