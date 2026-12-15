@@ -35,9 +35,9 @@ void claw_task(){
         pros::delay(20);
     }
 }
-void scorer_roller_task() {
+void toggle_task() {
     while (true) {
-        scoring_roller(); // Call the scoring roller function
+        
         pros::delay(20);
     }
 }
@@ -45,37 +45,25 @@ void initialize() {
     // Load and refresh the selector immediately so it is visible during
     // pre-autonomous sensor calibration.
     lvgl_initialize();
+    
     static pros::Task lvglTask([] {
         lvgl_task(); 
     }, "LVGL Task");
+    
     chassis.calibrate(); // calibrate sensors after the selector is already running
-   // lift_controller_initialize();
-    //get_starting_position(); // set starting position based on distance sensors
+    
     static pros::Task clawTask([] { 
-        claw_task(); 
+    claw_task(); 
     }, "Claw Task");
-    //static pros::Task liftControlTask([] {
-      //  lift_control_task();
-    //}, "Lift Control Task");
-    //static pros::Task scorerRollerTask([] { scorer_roller_task(); });
+    
+    lift_init(); // Initialize the lift PID controller
 
-
-     //thread to for brain screen and position logging
-
-
-
-// get a path used for pure pursuit
-// this needs to be put outside a function
-//ASSET(path_txt); // '.' replaced with "_" to make c++ happy
+    static pros::Task toggleTask([] { 
+        toggle_task();
+    }, "Toggle Task");
 }
 
-/**
- * Runs while the robot is in the disabled state of Field Management System or
- * the VEX Competition Switch, following either autonomous or opcontrol. When
- * the robot is enabled, this task will exit.
- */
 void disabled() {
-    //lift_set_manual_velocity(0);
 }
 
 /**
@@ -130,27 +118,13 @@ void opcontrol() {
         // move the chassis with curvature drive
         chassis.arcade(leftY, rightX);
 
-        //const bool aPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_A);
-        //if (aPressed && !lastA) {
-            //score();
-            //pistonExtended = true;
-        //}
-        //lastA = aPressed;
         const bool bPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_B);
         if (bPressed && !lastB) {
             pistonExtended = !pistonExtended;
             scorepiston.set_value(pistonExtended);
         }
         lastB = bPressed;
-
-      //  if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y)) {
-          //  scoring_mech.move(-100);
-        //} else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-            //scoring_mech.move(100);
-        //} else {
-          //  scoring_mech.move(0);
-        //}
-
+//lift control
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
             lift_11W.move_velocity(127);
             lift_half.move_velocity(127);
@@ -163,7 +137,7 @@ void opcontrol() {
             lift_11W.brake();
             lift_half.brake();
         }
-
+//Posistion tracking telemetry
       //  pros::lcd::initialize(); // initialize brain screen
     //chassis.setPose(lemlib::Pose(0, 0, 0)); // set initial position to (0, 0, 0)
             //while (true) {
@@ -178,19 +152,8 @@ void opcontrol() {
       //   }
     // };
 
-        // R1/R2 select PID stages; hold L2 with either button for manual backup.
-       // const bool manualMode = controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
-        //const bool liftUp = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1);
-        //const bool liftDown = manualMode && controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2);
-        //const int manualLiftVelocity = liftUp == liftDown ? 0 : (liftUp ? 100 : -100);
-        //lift_set_manual_velocity(manualLiftVelocity);
-        // Keep preset selection in the driver loop; the lift task only runs PID.
-        //lift_movement_up();
-        //lift_movement_down();
-
        pros::delay(10);
-
-        const bool yPressed = controller.get_digital(pros::E_CONTROLLER_DIGITAL_Y);
+//claw control
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)){
     claw.move_velocity(600);
 }

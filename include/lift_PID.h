@@ -1,13 +1,10 @@
-void lift_feedback_fault();
-void lift_PID();
-void lift_controller_initialize();
-void lift_control_task();
-void lift_set_manual_velocity(int velocity);
-void lift_set_target_degrees(double targetDegrees);
-void lift_movement_up();
-void lift_movement_down();
-void scoring_roller();
-void score();
-extern int liftStage;
-extern double current_height;
-extern double target_height;
+#pragma once
+
+// Call once in initialize(). Starts the lift PID task and zeroes the encoder,
+// so the lift must be resting at the bottom when the program starts.
+void lift_init();
+
+// Send the lift to a preset height. 0 = bottom, 1 = first preset, 2 = second...
+// Non-blocking by default (the PID task does the work in the background).
+// Pass wait = true to block until the lift arrives (or times out / faults).
+void lift_height(int preset, bool wait = false);

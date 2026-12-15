@@ -1,6 +1,7 @@
 #include "auto.h"
 #include "lemlib/chassis/trackingWheel.hpp"
 #include "config.h"
+#include "pros/colors.hpp"
 #include "pros/distance.hpp"
 
 
@@ -28,6 +29,8 @@ pros::Distance front_sensor(20);
 pros::Distance left_sensor(22);
 pros::Distance right_sensor(23);
 pros::Rotation liftenc(-12);
+pros::Optical color_sensor_left(18);
+pros::Optical color_sensor_right(19);
 
 // Tracking Wheels
 pros::Rotation verticalEnc(17);
