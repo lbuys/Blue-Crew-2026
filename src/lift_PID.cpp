@@ -15,9 +15,9 @@ namespace {
 // Replace the example values with the encoder reading at each real height.
 constexpr double kPresets[] = {0, 100, 200, 300, 400, 500, 600, 700};
 
-constexpr double kP = 0.8;
-constexpr double kI = 0.0;
-constexpr double kD = 0.0;
+constexpr double kP = 4;
+constexpr double kI = 0.02;
+constexpr double kD = 8;
 
 // If the lift drives the wrong way (error grows instead of shrinking), the
 // fault check below will stop it. Flip this to -1 to fix the direction.

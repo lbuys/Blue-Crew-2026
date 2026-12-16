@@ -13,7 +13,7 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 pros::Motor lift_11W(-13, pros::MotorGearset::green, pros::MotorUnits::degrees);
 pros::Motor lift_half(-11, pros::MotorGearset::green, pros::MotorUnits::degrees);
 pros::Motor claw(1, pros::MotorGearset::green, pros::MotorUnits::degrees);
-pros::Motor flipper(4, pros::MotorGearset::blue, pros::MotorUnits::degrees);
+pros::Motor flipper(12, pros::MotorGearset::blue, pros::MotorUnits::degrees);
 pros::adi::DigitalOut piston('A');
 
 
@@ -50,19 +50,19 @@ lemlib::Drivetrain drivetrain(&leftMotors, // left motor groups
 // Lateral Motion Controller
 lemlib::ControllerSettings linearController(8.5, // proportional gain (kP)
                                             .04,// integral gain (kI)
-                                            31, // derivative gain (kD)
+                                            30, // derivative gain (kD)
                                             3, // anti windup
                                             0.5, // small error range, in inches
                                             100, // small error range timeout, in milliseconds
                                             2, // large error range, in inches
                                             500, // large error range timeout, in milliseconds
-                                            115 // maximum acceleration (slew)    
+                                            0 // maximum acceleration (slew)    
 );
 
 // Angular Motion Controller
 lemlib::ControllerSettings angularController(3.5, // proportional gain (kP)
                                              .04, // integral gain (kI)
-                                             25, // derivative gain (kD)
+                                             20, // derivative gain (kD)
                                              3, // anti windup
                                              2, // small error range, in degrees
                                              90, // small error range timeout, in milliseconds
