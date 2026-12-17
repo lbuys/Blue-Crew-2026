@@ -6,21 +6,18 @@
 #include "main.h"
 #include "lift_PID.h"
 
-
+enum class ClawDirection {
+    Open,
+    Close,
+    Stop
+};
 
 
 extern void toggle() {
     controller.print(0, 0, "Toggle             ");
     chassis.setPose(0, 0, 0);
     // Run each leg synchronously so the next target does not cancel this one.
-    liftMotors.move_velocity(127);
-    pros::delay(500);
-    claw.move_velocity(600);
-    pros::delay(500);
-    liftMotors.move_velocity(-127);
-    pros::delay(500);
-    claw.move_velocity(-600);
-    pros::delay(500);
+    
 
 
 }

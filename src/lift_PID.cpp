@@ -15,7 +15,7 @@ namespace {
 // Replace the example values with the encoder reading at each real height.
 constexpr double kPresets[] = {0, 100, 200, 300, 400, 500, 600, 700};
 
-constexpr double kP = 1.5;
+constexpr double kP = 4;
 constexpr double kI = 0.02;
 constexpr double kD = .1;
 
