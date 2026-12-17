@@ -9,11 +9,9 @@
 // Controller
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
-// Motors and Pistons
-pros::Motor lift_11W(-13, pros::MotorGearset::green, pros::MotorUnits::degrees);
-pros::Motor lift_half(-11, pros::MotorGearset::green, pros::MotorUnits::degrees);
+// Motors and Pistons:degrees);
 pros::Motor claw(1, pros::MotorGearset::green, pros::MotorUnits::degrees);
-pros::Motor flipper(12, pros::MotorGearset::blue, pros::MotorUnits::degrees);
+pros::Motor flipper(2, pros::MotorGearset::blue, pros::MotorUnits::degrees);
 pros::adi::DigitalOut piston('A');
 
 
@@ -21,6 +19,7 @@ pros::adi::DigitalOut piston('A');
 // Motor groups
 pros::MotorGroup leftMotors({-3,-4, -5}, pros::MotorGearset::blue);
 pros::MotorGroup rightMotors({8, 9,10}, pros::MotorGearset::blue);
+pros::MotorGroup liftMotors({13, 11}, pros::MotorGearset::green);
 
 
 // Sensors

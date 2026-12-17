@@ -4,7 +4,14 @@
 #include "lemlib/api.hpp"
 #include "lift_PID.h"
 #include "toggle.h"
+#pragma once
+#include <atomic>
 
+enum class ClawDirection {
+    Open,
+    Close,
+    Stop
+};
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -19,24 +26,30 @@ void lvgl_task() {
         pros::delay(5); // Small delay to prevent CPU hogging
     }
 }
-std::string claw_direction = "Stop"; // Initialize claw direction to "Stop"
+std::atomic<ClawDirection> claw_direction{ClawDirection::Stop};
 
-void claw_task(){
-    
+void claw_task() {
     while (true) {
-        if (claw_direction == "Open") {
-            claw.move_velocity(600);
+        const auto direction = claw_direction.load(std::memory_order_relaxed);
+
+        switch (direction) {
+            case ClawDirection::Open:
+                claw.move_velocity(200);
+                break;
+
+            case ClawDirection::Close:
+                claw.move_velocity(-200);
+                break;
+
+            case ClawDirection::Stop:
+            default:
+                claw.brake();
+                break;
         }
-        else if (claw_direction == "Close") {
-            claw.move_velocity(-600);
-        }
-        else {
-            claw.brake();
-        }
+
         pros::delay(20);
     }
 }
-
 void initialize() {
     // Load and refresh the selector immediately so it is visible during
     // pre-autonomous sensor calibration.
@@ -120,16 +133,13 @@ void opcontrol() {
         lastB = bPressed;
 //lift control
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)){//down
-            lift_11W.move_velocity(127);
-            lift_half.move_velocity(127);
+            liftMotors.move_velocity(127);
         }
         else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {//up
-            lift_11W.move_velocity(-127);
-            lift_half.move_velocity(-127);
+            liftMotors.move_velocity(-127);
         }
         else{
-            lift_11W.brake();
-            lift_half.brake();
+            liftMotors.brake();
         }
 //Posistion tracking telemetry
     //*    pros::lcd::initialize(); // initialize brain screen

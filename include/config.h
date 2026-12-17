@@ -13,8 +13,7 @@ extern pros::Controller controller;
 
 extern pros::MotorGroup leftMotors;
 extern pros::MotorGroup rightMotors;
-extern pros::Motor lift_11W;
-extern pros::Motor lift_half;
+extern pros::MotorGroup liftMotors;
 extern pros::Motor claw;
 extern pros::Motor flipper;
 extern pros::adi::DigitalOut piston;

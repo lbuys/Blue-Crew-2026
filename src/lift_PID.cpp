@@ -15,9 +15,9 @@ namespace {
 // Replace the example values with the encoder reading at each real height.
 constexpr double kPresets[] = {0, 100, 200, 300, 400, 500, 600, 700};
 
-constexpr double kP = 4;
+constexpr double kP = 1.5;
 constexpr double kI = 0.02;
-constexpr double kD = 8;
+constexpr double kD = .1;
 
 // If the lift drives the wrong way (error grows instead of shrinking), the
 // fault check below will stop it. Flip this to -1 to fix the direction.
@@ -37,8 +37,7 @@ std::atomic<double> currentDeg{0.0};
 std::atomic<bool> faulted{false};
 
 void set_motors(double velocity) {
-    lift_11W.move_velocity(velocity * kMotorDirection);
-    lift_half.move_velocity(velocity * kMotorDirection);
+    liftMotors.move_velocity(velocity * kMotorDirection);
 }
 
 void lift_task_fn() {
@@ -117,8 +116,7 @@ void lift_init() {
     if (started) return;
     started = true;
 
-    lift_11W.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    lift_half.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    liftMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     liftenc.reset_position();
     targetDeg = 0.0;
     currentDeg = 0.0;
